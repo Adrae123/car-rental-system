@@ -1,0 +1,173 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org" lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Luxury Rentals</title>
+
+    <!-- Bootstrap 5 -->
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet">
+    <!-- Font Awesome -->
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <!-- Custom Theme -->
+    <link rel="stylesheet" href="/css/theme-light-brown.css">
+</head>
+
+<body>
+
+    <!-- Navigation -->
+    <nav class="navbar navbar-expand-lg navbar-light navbar-custom fixed-top">
+        <div class="container">
+            <a class="navbar-brand" href="/">
+                <i class="fas fa-crown me-2"></i>MIDNIGHT
+            </a>
+            <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navContent">
+                <span class="navbar-toggler-icon"></span>
+            </button>
+
+            <div class="collapse navbar-collapse" id="navContent">
+                <ul class="navbar-nav ms-auto mb-2 mb-lg-0 align-items-center">
+                    <li class="nav-item"><a class="nav-link active" href="/">HOME</a></li>
+                    <li class="nav-item"><a class="nav-link" href="/vehicles">COLLECTION</a></li>
+                    <li class="nav-item"><a class="nav-link" href="/bookings">MY BOOKINGS</a></li>
+                    <li class="nav-item" th:if="${isAdmin}"><a class="nav-link" href="/admin">ADMIN</a></li>
+                    <li class="nav-item ms-lg-3 d-flex align-items-center gap-3">
+                        <span class="badge badge-gold badge-pill">
+                            <i class="fas fa-user-circle me-1"></i>
+                            <span th:text="${user}">Guest</span>
+                        </span>
+                        <form th:action="@{/logout}" method="post" class="d-flex">
+                            <button class="btn btn-outline-danger btn-sm" type="submit">
+                                <i class="fas fa-sign-out-alt"></i>
+                            </button>
+                        </form>
+                    </li>
+                </ul>
+            </div>
+        </div>
+    </nav>
+
+    <!-- Hero Section -->
+    <header style="padding-top: 120px; padding-bottom: 80px; position: relative; overflow: hidden;">
+        <div class="container position-relative z-1">
+            <div class="row align-items-center">
+                <div class="col-lg-6">
+                    <h5 class="text-gold text-uppercase letter-spacing-2 mb-3">Premium Car Rental</h5>
+                    <h1 class="display-3 fw-bold mb-4 text-dark">Experience the <br><span
+                            class="text-gold-gradient">Extraordinary</span></h1>
+                    <p class="lead text-muted mb-5">
+                        Discover an exclusive fleet of world-class vehicles designed for those who demand excellence.
+                        Drive with prestige and power.
+                    </p>
+                    <div class="d-flex gap-3">
+                        <a href="/vehicles" class="btn btn-gold">
+                            Explore Fleet <i class="fas fa-arrow-right ms-2"></i>
+                        </a>
+                        <a href="/bookings" class="btn btn-outline-gold">
+                            My Reservations
+                        </a>
+                    </div>
+                </div>
+                <!-- Abstract Car Illustration / Image Placeholder -->
+                <div class="col-lg-6 mt-5 mt-lg-0 text-center float-anim">
+                    <i class="fas fa-car-side"
+                        style="font-size: 15rem; color: rgba(212, 175, 55, 0.1); filter: drop-shadow(0 0 20px rgba(212,175,55,0.2));"></i>
+                    <!-- If you have an image, replace the icon above -->
+                </div>
+            </div>
+        </div>
+
+        <!-- Background Elements -->
+        <div
+            style="position: absolute; top: -50%; right: -20%; width: 600px; height: 600px; background: radial-gradient(circle, rgba(212,175,55,0.1) 0%, rgba(0,0,0,0) 70%); pointer-events: none;">
+        </div>
+    </header>
+
+    <!-- Stats Section -->
+    <section class="container mb-5">
+        <div class="row g-4">
+            <div class="col-md-4">
+                <div class="stat-card">
+                    <i class="fas fa-car fa-2x text-gold mb-3"></i>
+                    <h3 class="mb-1" th:text="${totalVehiclesCount}">0</h3>
+                    <p class="text-uppercase text-muted small letter-spacing-1 mb-0">Total Vehicles</p>
+                </div>
+            </div>
+            <div class="col-md-4">
+                <div class="stat-card">
+                    <i class="fas fa-check-circle fa-2x text-success mb-3"></i>
+                    <h3 class="mb-1" th:text="${availableVehiclesCount}">0</h3>
+                    <p class="text-uppercase text-muted small letter-spacing-1 mb-0">Available Now</p>
+                </div>
+            </div>
+            <div class="col-md-4">
+                <div class="stat-card">
+                    <i class="fas fa-star fa-2x text-gold mb-3"></i>
+                    <h3 class="mb-1">5.0</h3>
+                    <p class="text-uppercase text-muted small letter-spacing-1 mb-0">Customer Rating</p>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- Featured Vehicles -->
+    <section class="container py-5">
+        <div class="d-flex justify-content-between align-items-end mb-5">
+            <div>
+                <h6 class="text-gold text-uppercase letter-spacing-2">The Collection</h6>
+                <h2 class="mb-0">Featured Models</h2>
+            </div>
+            <a href="/vehicles" class="text-decoration-none text-muted hover-gold">View All <i
+                    class="fas fa-arrow-right ms-1"></i></a>
+        </div>
+
+        <div class="row g-4">
+            <!-- Limited to 3 items for preview -->
+            <div class="col-lg-4 col-md-6" th:each="vehicle, iter : ${vehicles}" th:if="${iter.index < 3}">
+                <div class="card card-luxe h-100">
+                    <div class="card-body p-4 d-flex flex-column">
+                        <div class="d-flex justify-content-between mb-4">
+                            <span class="badge"
+                                th:classappend="${vehicle.available ? 'badge-success' : 'badge-danger'}">
+                                <i class="fas fa-circle me-1" style="font-size: 8px;"></i>
+                                <span th:text="${vehicle.available ? 'AVAILABLE' : 'BOOKED'}">Status</span>
+                            </span>
+                            <span class="text-gold fw-bold"
+                                th:text="'€' + ${#numbers.formatDecimal(vehicle.dailyRate, 0, 0)} + '/day'">€50/day</span>
+                        </div>
+
+                        <div class="text-center py-4">
+                            <i class="fas fa-car fa-4x text-muted opacity-50"></i>
+                        </div>
+
+                        <h4 class="mb-1" th:text="${vehicle.brand}">Brand</h4>
+                        <p class="text-muted mb-4" th:text="${vehicle.model}">Model</p>
+
+                        <div class="mt-auto">
+                            <a th:href="@{/bookings/new/{id}(id=${vehicle.id})}" class="btn btn-outline-gold w-100"
+                                th:classappend="${!vehicle.available} ? 'disabled'">
+                                Book Now
+                            </a>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- Footer -->
+    <footer style="background: #fdfbf7; padding: 4rem 0; margin-top: 4rem; border-top: 1px solid rgba(0,0,0,0.05);">
+        <div class="container text-center">
+            <h3 class="text-gold mb-4" style="font-family: 'Playfair Display', serif;">MIDNIGHT</h3>
+            <p class="text-muted mb-4">Excellence in Motion.</p>
+            <div class="text-muted small">
+                © 2026 Midnight Prestige Rentals. All rights reserved.
+            </div>
+        </div>
+    </footer>
+
+    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/js/bootstrap.bundle.min.js"></script>
+</body>
+
+</html>

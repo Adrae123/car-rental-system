@@ -1,0 +1,202 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org" lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>The Collection | Midnight Prestige</title>
+
+    <!-- Bootstrap 5 -->
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet">
+    <!-- Font Awesome -->
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <!-- Custom Theme -->
+    <link rel="stylesheet" href="/css/theme-light-brown.css">
+</head>
+
+<body>
+
+    <!-- Navigation -->
+    <nav class="navbar navbar-expand-lg navbar-dark navbar-custom fixed-top">
+        <div class="container">
+            <a class="navbar-brand" href="/">
+                <i class="fas fa-crown me-2"></i>MIDNIGHT
+            </a>
+            <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navContent">
+                <span class="navbar-toggler-icon"></span>
+            </button>
+            <div class="collapse navbar-collapse" id="navContent">
+                <ul class="navbar-nav ms-auto mb-2 mb-lg-0 align-items-center">
+                    <li class="nav-item"><a class="nav-link" href="/">HOME</a></li>
+                    <li class="nav-item"><a class="nav-link active" href="/vehicles">COLLECTION</a></li>
+                    <li class="nav-item"><a class="nav-link" href="/bookings">MY BOOKINGS</a></li>
+                    <li class="nav-item" th:if="${isAdmin}"><a class="nav-link" href="/admin">ADMIN</a></li>
+                    <li class="nav-item ms-lg-3 d-flex align-items-center gap-3">
+                        <span class="badge badge-gold badge-pill">
+                            <i class="fas fa-user-circle me-1"></i>
+                            <span th:text="${user}">Guest</span>
+                        </span>
+                        <form th:action="@{/logout}" method="post" class="d-flex">
+                            <button class="btn btn-outline-danger btn-sm" type="submit">
+                                <i class="fas fa-sign-out-alt"></i>
+                            </button>
+                        </form>
+                    </li>
+            </div>
+        </div>
+    </nav>
+
+    <!-- Header -->
+    <div class="container" style="padding-top: 120px; margin-bottom: 3rem;">
+        <div class="d-flex justify-content-between align-items-end border-bottom border-dark pb-3">
+            <div>
+                <h6 class="text-gold text-uppercase letter-spacing-2">Our Fleet</h6>
+                <h1 class="display-5 fw-bold mb-0">The Collection</h1>
+            </div>
+            <div class="text-muted" th:text="${vehicles.size()} + ' VEHICLES'">0 VEHICLES</div>
+        </div>
+    </div>
+
+    <!-- Vehicles Grid -->
+    <div class="container pb-5">
+        <div class="row g-4">
+            <div class="col-lg-4 col-md-6" th:each="vehicle : ${vehicles}">
+                <div class="card card-luxe h-100">
+                    <div class="card-body p-4 d-flex flex-column">
+                        <div class="d-flex justify-content-between mb-4">
+                            <span class="badge"
+                                th:classappend="${vehicle.available ? 'badge-success' : 'badge-danger'}">
+                                <span th:text="${vehicle.available ? 'AVAILABLE' : 'BOOKED'}">Status</span>
+                            </span>
+                            <span class="text-white text-end">
+                                <div class="small text-muted text-uppercase">Daily Rate</div>
+                                <div class="fs-5 text-gold fw-bold"
+                                    th:text="'€' + ${#numbers.formatDecimal(vehicle.dailyRate, 1, 2)}">€50,00</div>
+                            </span>
+                        </div>
+
+                        <div class="text-center py-5 my-2 position-relative">
+                            <div
+                                style="position:absolute; top:50%; left:50%; transform:translate(-50%, -50%); width:120px; height:120px; background:radial-gradient(circle, rgba(212,175,55,0.1) 0%, transparent 70%); border-radius:50%;">
+                            </div>
+                            <i class="fas fa-car fa-4x text-white opacity-75 position-relative z-1"></i>
+                        </div>
+
+                        <h4 class="mb-1" th:text="${vehicle.brand}">Brand</h4>
+                        <p class="text-muted mb-4" th:text="${vehicle.model}">Model</p>
+
+                        <div class="d-grid gap-2 mt-auto">
+                            <!-- Show Details Button -->
+                            <button class="btn btn-outline-gold btn-sm"
+                                th:onclick="openDetailsModal([[${vehicle.brand}]], [[${vehicle.model}]], [[${vehicle.dailyRate}]], [[${vehicle.id}]], [[${vehicle.available}]])">
+                                <i class="fas fa-info-circle me-1"></i> View Details
+                            </button>
+
+                            <!-- Book Button -->
+                            <a th:href="@{/bookings/new/{id}(id=${vehicle.id})}" class="btn btn-gold btn-sm"
+                                th:classappend="${!vehicle.available} ? 'disabled'">
+                                <i class="fas fa-key me-1"></i> Book Now
+                            </a>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Empty State -->
+            <div class="col-12 text-center py-5" th:if="${vehicles.isEmpty()}">
+                <i class="fas fa-car fa-3x text-muted mb-3 opacity-25"></i>
+                <h3 class="text-muted">No vehicles available at the moment.</h3>
+            </div>
+        </div>
+    </div>
+
+    <!-- Details Modal -->
+    <div class="modal fade" id="detailsModal" tabindex="-1" aria-hidden="true">
+        <div class="modal-dialog modal-dialog-centered">
+            <div class="modal-content modal-content-dark">
+                <div class="modal-header modal-header-dark">
+                    <h5 class="modal-title font-playfair"><i class="fas fa-star text-gold me-2"></i>Vehicle
+                        Specifications</h5>
+                    <button type="button" class="btn-close btn-close-white" data-bs-dismiss="modal"></button>
+                </div>
+                <div class="modal-body p-4">
+                    <div class="text-center mb-4">
+                        <i class="fas fa-car fa-3x text-gold mb-3"></i>
+                        <h3 id="modalBrand" class="mb-0">Brand</h3>
+                        <p id="modalModel" class="text-muted lead">Model</p>
+                    </div>
+
+                    <div class="row g-3 mb-4">
+                        <div class="col-6">
+                            <div class="p-3 border border-secondary rounded text-center">
+                                <div class="text-muted small text-uppercase">Transmission</div>
+                                <div class="fw-bold"><i class="fas fa-cogs me-1 text-gold"></i> Automatic</div>
+                            </div>
+                        </div>
+                        <div class="col-6">
+                            <div class="p-3 border border-secondary rounded text-center">
+                                <div class="text-muted small text-uppercase">Fuel Type</div>
+                                <div class="fw-bold"><i class="fas fa-gas-pump me-1 text-gold"></i> Premium</div>
+                            </div>
+                        </div>
+                        <div class="col-6">
+                            <div class="p-3 border border-secondary rounded text-center">
+                                <div class="text-muted small text-uppercase">Seats</div>
+                                <div class="fw-bold"><i class="fas fa-chair me-1 text-gold"></i> 4-5 Adults</div>
+                            </div>
+                        </div>
+                        <div class="col-6">
+                            <div class="p-3 border border-secondary rounded text-center">
+                                <div class="text-muted small text-uppercase">Daily Rate</div>
+                                <div id="modalPrice" class="fw-bold text-gold">€0.00</div>
+                            </div>
+                        </div>
+                    </div>
+
+                    <div class="alert alert-dark border-gold d-flex align-items-center" role="alert">
+                        <i class="fas fa-check-circle text-gold me-3 fa-2x"></i>
+                        <div>
+                            <div class="small text-uppercase text-muted">Status</div>
+                            <strong id="modalStatus" class="text-white">Available</strong>
+                        </div>
+                    </div>
+
+                    <div class="d-grid">
+                        <a id="modalBookBtn" href="#" class="btn btn-gold">Proceed to Booking</a>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Scripts -->
+    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/js/bootstrap.bundle.min.js"></script>
+    <script>
+        function openDetailsModal(brand, model, rate, id, available) {
+            document.getElementById('modalBrand').textContent = brand;
+            document.getElementById('modalModel').textContent = model;
+            document.getElementById('modalPrice').textContent = '€' + parseFloat(rate).toFixed(2);
+
+            const statusEl = document.getElementById('modalStatus');
+            const bookBtn = document.getElementById('modalBookBtn');
+
+            if (available) {
+                statusEl.textContent = 'Available for Immediate Booking';
+                statusEl.className = 'text-success fw-bold';
+                bookBtn.classList.remove('disabled');
+                bookBtn.href = '/bookings/new/' + id;
+                bookBtn.innerHTML = 'Proceed to Booking';
+            } else {
+                statusEl.textContent = 'Currently Booked / Unavailable';
+                statusEl.className = 'text-danger fw-bold';
+                bookBtn.classList.add('disabled');
+                bookBtn.href = '#';
+                bookBtn.innerHTML = 'Unavailable';
+            }
+
+            new bootstrap.Modal(document.getElementById('detailsModal')).show();
+        }
+    </script>
+</body>
+
+</html>

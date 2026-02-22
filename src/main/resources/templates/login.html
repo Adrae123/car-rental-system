@@ -1,0 +1,83 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Luxury Rentals</title>
+    <!-- Bootstrap 5 -->
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet">
+    <!-- Font Awesome -->
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <!-- Custom Theme -->
+    <link rel="stylesheet" href="/css/theme-light-brown.css">
+</head>
+
+<body class="d-flex align-items-center justify-content-center">
+
+    <div class="container">
+        <div class="row justify-content-center">
+            <div class="col-md-5 col-lg-4">
+
+                <div class="text-center mb-5">
+                    <h1 class="text-gold" style="font-family: 'Playfair Display', serif; letter-spacing: 2px;"><i
+                            class="fas fa-crown me-2"></i>MIDNIGHT</h1>
+                    <p class="text-muted text-uppercase small letter-spacing-2">Prestige Access</p>
+                </div>
+
+                <div class="card card-luxe p-4 shadow-lg float-anim">
+                    <div class="card-body">
+                        <form th:action="@{/login}" method="post">
+
+                            <div th:if="${param.error}"
+                                class="alert alert-danger bg-transparent text-danger border-danger d-flex align-items-center mb-3">
+                                <i class="fas fa-exclamation-triangle me-2"></i> Invalid Credentials
+                            </div>
+
+                            <div th:if="${param.logout}"
+                                class="alert alert-success bg-transparent text-success border-success d-flex align-items-center mb-3">
+                                <i class="fas fa-check me-2"></i> Successfully Signed Out
+                            </div>
+
+                            <div class="mb-4">
+                                <label class="form-label text-gold">Username</label>
+                                <div class="input-group">
+                                    <span class="input-group-text bg-white border-secondary text-muted"><i
+                                            class="fas fa-user"></i></span>
+                                    <input type="text" class="form-control form-control-dark border-start-0 ps-0"
+                                        name="username" placeholder="Identity" required autofocus>
+                                </div>
+                            </div>
+
+                            <div class="mb-5">
+                                <label class="form-label text-gold">Password</label>
+                                <div class="input-group">
+                                    <span class="input-group-text bg-white border-secondary text-muted"><i
+                                            class="fas fa-lock"></i></span>
+                                    <input type="password" class="form-control form-control-dark border-start-0 ps-0"
+                                        name="password" placeholder="Passcode" required>
+                                </div>
+                            </div>
+
+                            <div class="d-grid mb-4">
+                                <button type="submit" class="btn btn-gold py-3">
+                                    ENTER <i class="fas fa-long-arrow-alt-right ms-2"></i>
+                                </button>
+                            </div>
+                        </form>
+                    </div>
+                </div>
+
+                <div class="text-center mt-5 opacity-50">
+                    <small class="text-muted d-block mb-2">DEMO ACCESS</small>
+                    <span class="badge badge-gold me-2">admin / admin</span>
+                    <span class="badge badge-success">user / 123</span>
+                </div>
+
+            </div>
+        </div>
+    </div>
+
+</body>
+
+</html>

@@ -1,0 +1,150 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org" lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Secure Booking | Midnight Prestige</title>
+    <!-- Bootstrap 5 -->
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet">
+    <!-- Font Awesome -->
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <!-- Custom Theme -->
+    <link rel="stylesheet" href="/css/theme-light-brown.css">
+</head>
+
+<body>
+
+    <!-- Navigation -->
+    <nav class="navbar navbar-expand-lg navbar-dark navbar-custom fixed-top">
+        <div class="container">
+            <a class="navbar-brand" href="/">
+                <i class="fas fa-crown me-2"></i>MIDNIGHT
+            </a>
+            <div class="text-white small">
+                <i class="fas fa-lock me-1 text-gold"></i> Secure Booking
+            </div>
+        </div>
+    </nav>
+
+    <div class="container" style="padding-top: 120px; padding-bottom: 5rem; max-width: 800px;">
+
+        <div class="card card-luxe">
+            <div class="card-header border-bottom border-secondary bg-transparent p-4">
+                <h4 class="mb-0 text-white">Finalize Reservation</h4>
+            </div>
+            <div class="card-body p-4">
+
+                <!-- Vehicle Info Summary -->
+                <div class="d-flex align-items-center mb-4 p-3 border border-secondary rounded"
+                    style="background: rgba(255,255,255,0.02);">
+                    <div class="me-4 text-center">
+                        <i class="fas fa-car fa-3x text-gold"></i>
+                    </div>
+                    <div>
+                        <h5 class="text-white mb-1" th:text="${vehicle.brand} + ' ' + ${vehicle.model}">Vehicle Name
+                        </h5>
+                        <div class="text-gold fw-bold" id="dailyRateDisplay"
+                            th:text="'€' + ${#numbers.formatDecimal(vehicle.dailyRate, 1, 2)} + ' per day'">€0.00 per
+                            day</div>
+                    </div>
+                </div>
+
+                <!-- Error Message -->
+                <div th:if="${param.error}"
+                    class="alert alert-danger d-flex align-items-center mb-4 text-danger bg-transparent border-danger">
+                    <i class="fas fa-exclamation-circle me-2"></i>
+                    <div th:text="${param.error}">Error message</div>
+                </div>
+
+                <form th:action="@{/bookings}" method="post" id="bookingForm">
+                    <input type="hidden" name="vehicleId" th:value="${vehicle.id}">
+                    <input type="hidden" id="dailyRate" th:value="${vehicle.dailyRate}">
+
+                    <div class="mb-4">
+                        <label class="form-label">Full Name</label>
+                        <input type="text" class="form-control form-control-dark" name="clientName" required
+                            placeholder="Enter your full name" autofocus>
+                    </div>
+
+                    <div class="row mb-4">
+                        <div class="col-md-6">
+                            <label class="form-label">Start Date</label>
+                            <input type="date" class="form-control form-control-dark" id="bookingDate"
+                                name="bookingDate" required>
+                        </div>
+                        <div class="col-md-6">
+                            <label class="form-label">Duration</label>
+                            <select class="form-select form-control-dark" id="numberOfDays" name="numberOfDays"
+                                required>
+                                <option value="" selected disabled>Select Duration</option>
+                                <option value="1">1 Day</option>
+                                <option value="2">2 Days</option>
+                                <option value="3">3 Days</option>
+                                <option value="4">4 Days</option>
+                                <option value="5">5 Days - Platinum Week</option>
+                                <option value="7">7 Days - Full Week</option>
+                                <option value="14">14 Days</option>
+                                <option value="30">30 Days - Monthly</option>
+                            </select>
+                        </div>
+                    </div>
+
+                    <!-- Total Calculation -->
+                    <div class="p-4 rounded mb-4"
+                        style="background: rgba(212, 175, 55, 0.05); border: 1px solid rgba(212, 175, 55, 0.2);">
+                        <div class="d-flex justify-content-between align-items-center mb-2">
+                            <span class="text-muted">Subtotal</span>
+                            <span class="text-white" id="subtotalDisplay">€0.00</span>
+                        </div>
+                        <div class="d-flex justify-content-between align-items-center mb-2">
+                            <span class="text-muted">Taxes & Fees (Included)</span>
+                            <span class="text-white">€0.00</span>
+                        </div>
+                        <div class="border-top border-secondary my-3"></div>
+                        <div class="d-flex justify-content-between align-items-center">
+                            <span class="h5 mb-0 text-white">Total Amount</span>
+                            <span class="h3 mb-0 text-gold" id="totalDisplay">€0.00</span>
+                        </div>
+                    </div>
+
+                    <div class="d-flex justify-content-between align-items-center">
+                        <a href="/vehicles" class="text-muted text-decoration-none hover-gold">
+                            <i class="fas fa-arrow-left me-1"></i> Cancel
+                        </a>
+                        <button type="submit" class="btn btn-gold px-5">
+                            Confirm Booking <i class="fas fa-check-circle ms-2"></i>
+                        </button>
+                    </div>
+                </form>
+            </div>
+        </div>
+    </div>
+
+    <!-- Scripts -->
+    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/js/bootstrap.bundle.min.js"></script>
+    <script>
+        document.addEventListener('DOMContentLoaded', function () {
+            // Set Min Date to Today
+            const today = new Date().toISOString().split('T')[0];
+            document.getElementById('bookingDate').min = today;
+
+            // Calculation Logic
+            const daysSelect = document.getElementById('numberOfDays');
+            const dailyRate = parseFloat(document.getElementById('dailyRate').value);
+            const totalDisplay = document.getElementById('totalDisplay');
+            const subtotalDisplay = document.getElementById('subtotalDisplay');
+
+            daysSelect.addEventListener('change', function () {
+                const days = parseInt(this.value) || 0;
+                const total = days * dailyRate;
+
+                const formattedTotal = '€' + total.toFixed(2);
+                totalDisplay.textContent = formattedTotal;
+                subtotalDisplay.textContent = formattedTotal;
+            });
+        });
+    </script>
+</body>
+
+</html>
